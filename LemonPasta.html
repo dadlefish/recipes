@@ -258,6 +258,7 @@
     let wakeLock = null;
     let recognition = null;
     let restartTimeout = null;
+    let watchdogTimeout = null;
     let lastVoiceActionTime = 0;
     let timerInterval = null;
     let timerRemaining = 0;
@@ -367,13 +368,15 @@
       return preferred || heVoices[0] || null;
     }
 
-    function scheduleVoiceRestart(delay = 350) {
+    function scheduleVoiceRestart(delay = 600) {
       clearTimeout(restartTimeout);
+      clearTimeout(watchdogTimeout);
       if (!isVoiceEnabled) return;
+
       restartTimeout = setTimeout(() => {
         if (!isVoiceEnabled) return;
         if (window.speechSynthesis && window.speechSynthesis.speaking) {
-          scheduleVoiceRestart(300);
+          scheduleVoiceRestart(400);
           return;
         }
         try {
@@ -384,9 +387,13 @@
             try { recognition.abort(); } catch (e) {}
           }
           recognition = initRecognition();
-          if (recognition) recognition.start();
+          if (recognition) {
+            recognition.start();
+            showStatus('מאזין שוב...', 1500);
+          }
         } catch (e) {
-          restartTimeout = setTimeout(() => scheduleVoiceRestart(400), 400);
+          showStatus(`שגיאת הפעלה מחדש: ${e.message}`, 3000);
+          restartTimeout = setTimeout(() => scheduleVoiceRestart(600), 600);
         }
       }, delay);
     }
@@ -395,7 +402,6 @@
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
 
-      // Pause recognition cleanly before TTS grabs the iOS audio session
       if (recognition) {
         try {
           recognition.onend = null;
@@ -410,8 +416,16 @@
       const voice = getFemaleHebrewVoice();
       if (voice) utter.voice = voice;
 
-      utter.onend = () => scheduleVoiceRestart(350);
-      utter.onerror = () => scheduleVoiceRestart(350);
+      utter.onend = () => scheduleVoiceRestart(600);
+      utter.onerror = () => scheduleVoiceRestart(600);
+
+      // Watchdog: if iOS never fires utter.onend, restart anyway after 6 seconds
+      clearTimeout(watchdogTimeout);
+      watchdogTimeout = setTimeout(() => {
+        if (isVoiceEnabled && !(window.speechSynthesis && window.speechSynthesis.speaking)) {
+          scheduleVoiceRestart(200);
+        }
+      }, 6000);
 
       window.speechSynthesis.speak(utter);
     }
@@ -539,7 +553,7 @@
         }
 
         if (matched && !isAutoReadEnabled) {
-          scheduleVoiceRestart(350);
+          scheduleVoiceRestart(600);
         }
       };
 
@@ -551,13 +565,13 @@
           return;
         }
         if (event.error !== 'aborted' && isVoiceEnabled) {
-          scheduleVoiceRestart(400);
+          scheduleVoiceRestart(600);
         }
       };
 
       rec.onend = () => {
         if (isVoiceEnabled) {
-          scheduleVoiceRestart(300);
+          scheduleVoiceRestart(400);
         }
       };
 
@@ -573,6 +587,7 @@
     function stopVoiceControl() {
       isVoiceEnabled = false;
       clearTimeout(restartTimeout);
+      clearTimeout(watchdogTimeout);
       updateVoiceUI(false);
       if (recognition) {
         try {
