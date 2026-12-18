@@ -257,6 +257,7 @@
     let isWakeLockEnabled = true;
     let wakeLock = null;
     let recognition = null;
+    let restartTimeout = null;
     let lastVoiceActionTime = 0;
     let timerInterval = null;
     let timerRemaining = 0;
@@ -366,15 +367,52 @@
       return preferred || heVoices[0] || null;
     }
 
+    function scheduleVoiceRestart(delay = 350) {
+      clearTimeout(restartTimeout);
+      if (!isVoiceEnabled) return;
+      restartTimeout = setTimeout(() => {
+        if (!isVoiceEnabled) return;
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          scheduleVoiceRestart(300);
+          return;
+        }
+        try {
+          if (recognition) {
+            recognition.onend = null;
+            recognition.onerror = null;
+            recognition.onresult = null;
+            try { recognition.abort(); } catch (e) {}
+          }
+          recognition = initRecognition();
+          if (recognition) recognition.start();
+        } catch (e) {
+          restartTimeout = setTimeout(() => scheduleVoiceRestart(400), 400);
+        }
+      }, delay);
+    }
+
     function speakCurrentStep() {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+
+      // Pause recognition cleanly before TTS grabs the iOS audio session
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.abort();
+        } catch (e) {}
+      }
+
       const step = steps[currentIndex];
       const utter = new SpeechSynthesisUtterance(step.tts || step.text);
       utter.lang = 'he-IL';
       utter.rate = 0.92;
       const voice = getFemaleHebrewVoice();
       if (voice) utter.voice = voice;
+
+      utter.onend = () => scheduleVoiceRestart(350);
+      utter.onerror = () => scheduleVoiceRestart(350);
+
       window.speechSynthesis.speak(utter);
     }
 
@@ -463,7 +501,7 @@
       }
       const rec = new SpeechRecognitionAPI();
       rec.lang = 'he-IL';
-      rec.continuous = true;
+      rec.continuous = false;
       rec.interimResults = true;
 
       rec.onresult = (event) => {
@@ -482,18 +520,26 @@
         const backWords = ['back', 'בק', 'אחורה', 'הקודם'];
         const againWords = ['again', 'אגיין', 'שוב'];
 
+        let matched = false;
         if (nextWords.some((w) => transcript.includes(w))) {
           lastVoiceActionTime = now;
+          matched = true;
           showStatus('זוהה: "הבא"');
           nextStep();
         } else if (backWords.some((w) => transcript.includes(w))) {
           lastVoiceActionTime = now;
+          matched = true;
           showStatus('זוהה: "אחורה"');
           prevStep();
         } else if (againWords.some((w) => transcript.includes(w))) {
           lastVoiceActionTime = now;
+          matched = true;
           showStatus('זוהה: "שוב"');
           speakCurrentStep();
+        }
+
+        if (matched && !isAutoReadEnabled) {
+          scheduleVoiceRestart(350);
         }
       };
 
@@ -502,16 +548,16 @@
           isVoiceEnabled = false;
           updateVoiceUI(false);
           showStatus('יש לאשר גישה למיקרופון ולוודא פתיחה ב-HTTPS.', 5000);
+          return;
+        }
+        if (event.error !== 'aborted' && isVoiceEnabled) {
+          scheduleVoiceRestart(400);
         }
       };
 
       rec.onend = () => {
         if (isVoiceEnabled) {
-          try {
-            rec.start();
-          } catch (e) {
-            // Ignore rapid restart error
-          }
+          scheduleVoiceRestart(300);
         }
       };
 
@@ -519,24 +565,21 @@
     }
 
     function startVoiceControl() {
-      if (!recognition) recognition = initRecognition();
-      if (!recognition) return;
       isVoiceEnabled = true;
       updateVoiceUI(true);
-      try {
-        recognition.start();
-      } catch (e) {
-        // Already running
-      }
+      scheduleVoiceRestart(50);
     }
 
     function stopVoiceControl() {
       isVoiceEnabled = false;
+      clearTimeout(restartTimeout);
       updateVoiceUI(false);
       if (recognition) {
         try {
-          recognition.stop();
+          recognition.onend = null;
+          recognition.abort();
         } catch (e) {}
+        recognition = null;
       }
     }
 
