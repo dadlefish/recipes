@@ -3,762 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#F6F7F5" />
-  <title>פסטה ברוטב לימון — שלב אחר שלב</title>
-
-  <!-- Clean Hebrew Sans-Serif Font -->
+  <title>פסטה ברוטב לימון - שלב אחר שלב</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Heebo', 'Rubik', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            bgBase: '#F6F7F5',
-            textMain: '#1F2933',
-            prep: '#2E7D5B',
-            prepSoft: '#EBF5F0',
-            cook: '#C85A3F',
-            cookSoft: '#FBF0EC',
-            wash: '#2B6CB0',
-            washSoft: '#EBF4FC',
-            timer: '#B7791F',
-            timerSoft: '#FEF6E7',
-          },
-        },
-      },
-    };
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100dvh;
-      max-height: 100dvh;
-      background-color: #F6F7F5;
-      color: #1F2933;
-      font-family: 'Heebo', 'Rubik', system-ui, -apple-system, sans-serif;
       overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    button {
-      touch-action: manipulation;
-    }
-
-    .step-card {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background: #f6f7f4;
+      color: #1f2937;
       touch-action: pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.22s ease,
-                  background-color 0.25s ease,
-                  border-color 0.25s ease;
     }
-
-    .step-card.dragging {
-      transition: none;
-      cursor: grabbing;
-    }
-
-    .safe-top {
-      padding-top: max(0.9rem, env(safe-area-inset-top));
-    }
-
     .safe-bottom {
-      padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
-
-    @keyframes micPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(46, 125, 91, 0.35);
-      }
-      50% {
-        transform: scale(1.03);
-        box-shadow: 0 0 0 8px rgba(46, 125, 91, 0);
-      }
+    .card-enter {
+      animation: fadeSlide 0.22s ease-out;
     }
-
-    .mic-active {
-      animation: micPulse 1.8s ease-in-out infinite;
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    @keyframes timerPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(183, 121, 31, 0.28);
-        background-color: #FEF6E7;
-      }
-      50% {
-        box-shadow: 0 0 0 12px rgba(183, 121, 31, 0);
-        background-color: #FDE9C4;
-      }
+    .pulse-dot {
+      animation: pulse 1.4s infinite;
     }
-
-    .timer-done {
-      animation: timerPulse 1.4s ease-in-out infinite;
-    }
-
-    .drawer-backdrop {
-      transition: opacity 0.25s ease;
-    }
-
-    .drawer-panel {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #CBD2D9;
-      border-radius: 999px;
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
     }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh] bg-bgBase text-textMain">
+<body class="flex flex-col h-[100dvh] select-none">
 
-  <!-- Top Header -->
-  <header class="w-full max-w-2xl mx-auto px-4 sm:px-5 safe-top pb-2.5 shrink-0">
-    <div class="flex items-center justify-between gap-2 mb-2.5">
-      <div class="min-w-0">
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-textMain truncate">
-          פסטה ברוטב לימון
-        </h1>
-        <p id="stepCounter" class="text-xs sm:text-sm text-[#52606D] font-medium">
-          שלב 1 מתוך 92
-        </p>
-      </div>
+  <!-- Start Overlay (iOS User Gesture Unlocker) -->
+  <div id="startOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#f6f7f4] px-6 text-center">
+    <div class="max-w-sm w-full bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+      <div class="text-5xl mb-4">🍋</div>
+      <h1 class="text-3xl font-extrabold text-slate-800 mb-2">פסטה ברוטב לימון</h1>
+      <p class="text-slate-500 text-base mb-8">מדריך שלב-אחר-שלב רגוע וברור</p>
+      <button id="startBtn" type="button"
+        class="w-full py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-2xl font-bold shadow-lg transition">
+        התחל לבשל
+      </button>
+      <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+        הלחיצה תפעיל אוטומטית מסך ער, הקראה בקול ושליטה קולית (בהתאם להרשאות הדפדפן).
+      </p>
+    </div>
+  </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span
-          id="phaseBadge"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-300 bg-prepSoft text-prep border border-prep/25"
-        >
-          <span id="phaseDot" class="w-2 h-2 rounded-full bg-prep"></span>
-          <span id="phaseText">הכנות - ללא אש</span>
+  <!-- Top Bar -->
+  <header class="px-4 pt-3 pb-2 bg-white/90 backdrop-blur border-b border-slate-200/70 shrink-0">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="phaseBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 shrink-0">
+          הכנות - ללא אש
         </span>
-
-        <button
-          id="openDrawerBtn"
-          type="button"
-          aria-label="רשימת כל השלבים"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-[#3E4C59] border border-[#DCE1E7] hover:bg-[#EFF2F5] active:scale-95 transition cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-          </svg>
-        </button>
+        <span id="stepCounter" class="text-sm font-bold text-slate-600 truncate">שלב 1 מתוך 1</span>
       </div>
-    </div>
-
-    <!-- Subtle Progress Bar -->
-    <div class="w-full h-2 bg-[#E4E7EB] rounded-full overflow-hidden mb-2.5">
-      <div
-        id="progressBar"
-        class="h-full rounded-full transition-all duration-300 ease-out bg-prep"
-        style="width: 1.08%;"
-      ></div>
-    </div>
-
-    <!-- Audio & Voice Controls -->
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-1.5">
-        <button
-          id="readNowBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#243B53] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer"
-          aria-label="הקרא שלב נוכחי"
-        >
-          <svg class="w-4 h-4 text-prep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-          </svg>
-          <span>הקרא שלב</span>
-        </button>
-
-        <button
-          id="autoReadToggleBtn"
-          type="button"
-          aria-pressed="false"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer"
-        >
-          <span id="autoReadDot" class="w-2 h-2 rounded-full bg-[#CBD2D9]"></span>
-          <span>הקראה אוטומטית</span>
-        </button>
-
-        <button
-          id="wakeLockToggleBtn"
-          type="button"
-          aria-pressed="false"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer"
-        >
-          <span id="wakeLockDot" class="w-2 h-2 rounded-full bg-[#CBD2D9]"></span>
-          <span>מסך ער</span>
-        </button>
-      </div>
-
-      <button
-        id="voiceToggleBtn"
-        type="button"
-        aria-pressed="false"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
-        </svg>
-        <span id="voiceBtnText">שליטה קולית</span>
+      <button id="overviewBtn" type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
+        כל השלבים
       </button>
     </div>
 
-    <p id="statusMessage" class="hidden mt-2 text-xs text-center font-medium px-3 py-1.5 rounded-xl bg-white border border-[#DCE1E7] text-[#334E68]"></p>
+    <!-- Progress Bar -->
+    <div class="max-w-xl mx-auto mt-2.5 h-2 bg-slate-200 rounded-full overflow-hidden">
+      <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <!-- Control Toggles -->
+    <div class="max-w-xl mx-auto mt-2.5 flex flex-wrap items-center justify-center gap-2">
+      <button id="autoReadToggle" type="button"
+        class="px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-50 border-emerald-300 text-emerald-800">
+        <span>🔊</span>
+        <span>הקראה אוטומטית</span>
+      </button>
+
+      <button id="voiceToggle" type="button"
+        class="px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-50 border-emerald-300 text-emerald-800">
+        <span id="voiceDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="voiceLabel">שליטה קולית</span>
+      </button>
+
+      <button id="wakeLockToggle" type="button"
+        class="px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-50 border-emerald-300 text-emerald-800">
+        <span>☀️</span>
+        <span>מסך ער</span>
+      </button>
+    </div>
+
+    <!-- Status / Voice Feedback Line -->
+    <div id="statusMessage" class="max-w-xl mx-auto mt-1.5 text-center text-xs font-medium text-slate-500 min-h-[18px]"></div>
   </header>
 
-  <!-- Main Single-Card Stage -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-5 py-2 flex items-center justify-center relative overflow-hidden">
-    <div
-      id="stepCard"
-      class="step-card w-full min-h-[290px] sm:min-h-[350px] bg-white rounded-3xl border-2 border-[#E4E7EB] shadow-[0_8px_28px_rgba(31,41,51,0.06)] p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-grab"
-    >
-      <!-- Type Badge -->
-      <div id="cardTypeBadge" class="mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold"></div>
+  <!-- Main Card Area -->
+  <main id="swipeArea" class="flex-1 flex flex-col items-center justify-center px-4 py-4 overflow-y-auto">
+    <div id="stepCard"
+      class="w-full max-w-xl bg-white rounded-3xl shadow-md border border-slate-200/80 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-5 min-h-[260px] card-enter">
 
-      <!-- Clean Step Text (NO niqqud shown visually) -->
-      <p id="stepText" class="text-[1.85rem] sm:text-[2.25rem] leading-[1.45] font-semibold text-textMain max-w-[22ch]"></p>
+      <div id="stepIcon" class="text-5xl">🧼</div>
 
-      <!-- Interactive Timer Box -->
-      <div id="timerContainer" class="hidden mt-6 w-full max-w-xs">
-        <div id="timerBox" class="bg-timerSoft border border-timer/30 rounded-2xl p-4 flex flex-col items-center gap-3 transition-colors">
-          <!-- Custom +/- minute picker for pasta boiling -->
-          <div id="customTimerPicker" class="hidden flex items-center gap-3">
-            <button
-              id="minusMinBtn"
-              type="button"
-              aria-label="הפחת דקה"
-              class="w-11 h-11 rounded-full bg-white text-timer border border-timer/35 font-bold text-2xl flex items-center justify-center hover:bg-[#FDE9C4] active:scale-95 transition cursor-pointer"
-            >
-              −
-            </button>
-            <div class="flex items-baseline gap-1">
-              <span id="pickedMinutes" class="text-xl font-bold text-timer tabular-nums">8</span>
-              <span class="text-sm font-semibold text-timer">דקות</span>
-            </div>
-            <button
-              id="plusMinBtn"
-              type="button"
-              aria-label="הוסף דקה"
-              class="w-11 h-11 rounded-full bg-white text-timer border border-timer/35 font-bold text-2xl flex items-center justify-center hover:bg-[#FDE9C4] active:scale-95 transition cursor-pointer"
-            >
-              +
-            </button>
-          </div>
+      <p id="stepText" class="text-3xl sm:text-4xl font-extrabold leading-snug text-slate-800">
+        שטוף ידיים עם סבון.
+      </p>
 
-          <div id="timerDisplay" class="text-4xl font-bold tabular-nums text-timer tracking-wider">
-            00:00
-          </div>
-
-          <div class="flex items-center gap-2 w-full justify-center">
-            <button
-              id="timerToggleBtn"
-              type="button"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-timer text-white font-semibold text-base hover:opacity-90 active:scale-95 transition cursor-pointer"
-            >
-              הפעל טיימר
-            </button>
-            <button
-              id="timerResetBtn"
-              type="button"
-              class="py-2.5 px-3.5 rounded-xl bg-white text-timer border border-timer/35 font-semibold text-base hover:bg-[#FDE9C4] active:scale-95 transition cursor-pointer"
-            >
-              איפוס
-            </button>
-          </div>
-
-          <p id="timerStatus" class="hidden text-sm font-bold text-timer">
-            הזמן הסתיים. אפשר לעבור לשלב הבא.
-          </p>
+      <!-- Timer Area (Hidden unless step has timer) -->
+      <div id="timerBox" class="hidden w-full max-w-xs bg-amber-50 border border-amber-200 rounded-2xl p-4 mt-1">
+        <div id="customTimerPicker" class="hidden flex items-center justify-center gap-4 mb-3">
+          <button id="timerMinusBtn" type="button" class="w-10 h-10 rounded-full bg-white border border-amber-300 text-xl font-bold text-amber-800 active:scale-95">-</button>
+          <span id="timerPickerLabel" class="text-lg font-bold text-amber-900">8 דקות</span>
+          <button id="timerPlusBtn" type="button" class="w-10 h-10 rounded-full bg-white border border-amber-300 text-xl font-bold text-amber-800 active:scale-95">+</button>
+        </div>
+        <div id="timerDisplay" class="text-3xl font-extrabold text-amber-900 tabular-nums mb-3">02:00</div>
+        <div class="flex items-center justify-center gap-2">
+          <button id="timerStartBtn" type="button" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm active:scale-95">
+            הפעל טיימר
+          </button>
+          <button id="timerResetBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 font-bold text-sm active:scale-95">
+            אפס
+          </button>
         </div>
       </div>
 
-      <!-- Subtle Swipe Hint on First Step -->
-      <p id="swipeHint" class="mt-7 text-xs sm:text-sm text-[#7B8794] flex items-center gap-1.5">
-        <span>החלק ימינה לשלב הבא</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-        </svg>
+      <!-- Manual Read Aloud Button -->
+      <button id="speakBtn" type="button"
+        class="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition">
+        <span>🔊</span>
+        <span>הקרא שלב</span>
+      </button>
+
+      <!-- Voice Hint -->
+      <p class="text-[11px] text-slate-400">
+        פקודות קוליות: "הבא" / "סיימתי" / "next" / "done" • "אחורה" / "back" • "שוב" / "again"
       </p>
     </div>
   </main>
 
-  <!-- Large Thumb-Friendly Bottom Navigation -->
-  <footer class="w-full max-w-2xl mx-auto px-4 sm:px-5 pt-2 safe-bottom shrink-0">
-    <div class="flex items-center gap-3">
-      <button
-        id="prevBtn"
-        type="button"
-        class="flex-1 py-4 px-5 rounded-2xl bg-white border-2 border-[#D9E2EC] text-[#334E68] font-bold text-lg flex items-center justify-center gap-2 hover:bg-[#F0F4F8] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+  <!-- Bottom Navigation (RTL-Correct Arrows) -->
+  <footer class="px-4 pt-2 safe-bottom bg-white/90 backdrop-blur border-t border-slate-200/70 shrink-0">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <!-- Previous (Right side in RTL) -> RIGHT arrow -->
+      <button id="prevBtn" type="button"
+        class="flex-1 py-4 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 active:scale-95 text-slate-800 font-bold text-lg flex items-center justify-center gap-2 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
         </svg>
         <span>הקודם</span>
       </button>
 
-      <button
-        id="nextBtn"
-        type="button"
-        class="flex-[1.35] py-4 px-5 rounded-2xl bg-prep text-white font-bold text-lg flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition shadow-sm cursor-pointer"
-      >
+      <!-- Next (Left side in RTL) -> LEFT arrow -->
+      <button id="nextBtn" type="button"
+        class="flex-[1.4] py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 active:scale-95 text-white font-bold text-lg flex items-center justify-center gap-2 shadow-md transition">
         <span>הבא</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
         </svg>
       </button>
     </div>
   </footer>
 
   <!-- Overview Drawer -->
-  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 bg-[#1F2933]/30 z-40 opacity-0 pointer-events-none" aria-hidden="true"></div>
-  <aside
-    id="drawerPanel"
-    class="drawer-panel fixed top-0 bottom-0 right-0 w-full max-w-md bg-bgBase z-50 shadow-2xl translate-x-full flex flex-col"
-    aria-label="רשימת כל השלבים"
-  >
-    <div class="px-5 py-4 safe-top border-b border-[#DCE1E7] flex items-center justify-between bg-white">
-      <h2 id="drawerTitle" class="text-lg font-bold text-textMain">רשימת כל השלבים</h2>
-      <button
-        id="closeDrawerBtn"
-        type="button"
-        aria-label="סגור רשימה"
-        class="w-10 h-10 rounded-full flex items-center justify-center text-[#52606D] hover:bg-[#EFF2F5] transition cursor-pointer"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </button>
+  <div id="overviewModal" class="hidden fixed inset-0 z-40 bg-black/40 flex justify-center items-end sm:items-center">
+    <div class="bg-white w-full max-w-xl max-h-[82dvh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-800">כל שלבי המתכון</h2>
+        <button id="closeOverviewBtn" type="button" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">סגור</button>
+      </div>
+      <div id="overviewList" class="overflow-y-auto p-3 space-y-1.5"></div>
     </div>
-
-    <div id="drawerList" class="flex-1 overflow-y-auto custom-scroll p-4 safe-bottom space-y-1.5"></div>
-  </aside>
+  </div>
 
   <script>
-    // Each step strictly separates visual text (no niqqud) from tts text (with niqqud for accurate Hebrew pronunciation)
     const steps = [
-      // Phase "prep" ("הכנות - ללא אש")
-      { phase: "prep", type: "wash", text: "שטוף ידיים עם סבון.", tts: "שְׁטוֹף יָדַיִם עִם סַבּוֹן." },
-      { phase: "prep", type: "wash", text: "נגב את הידיים במגבת נקייה.", tts: "נַגֵּב אֶת הַיָּדַיִם בְּמַגֶּבֶת נְקִיָּה." },
-      { phase: "prep", type: "normal", text: "הוצא סיר גדול.", tts: "הוֹצֵא סִיר גָּדוֹל." },
-      { phase: "prep", type: "normal", text: "הוצא מחבת רחבה.", tts: "הוֹצֵא מַחֲבַת רְחָבָה." },
-      { phase: "prep", type: "normal", text: "הוצא קרש חיתוך.", tts: "הוֹצֵא קֶרֶשׁ חִתּוּךְ." },
-      { phase: "prep", type: "normal", text: "הוצא סכין גדולה.", tts: "הוֹצֵא סַכִּין גְּדוֹלָה." },
-      { phase: "prep", type: "normal", text: "הוצא פומפייה דקה.", tts: "הוֹצֵא פּוּמְפִּיָּה דַּקָּה." },
-      { phase: "prep", type: "normal", text: "הוצא מסננת לפסטה.", tts: "הוֹצֵא מְסַנֶּנֶת לַפָּסְטָה." },
-      { phase: "prep", type: "normal", text: "הוצא 4 קעריות קטנות.", tts: "הוֹצֵא אַרְבַּע קְעָרִיּוֹת קְטַנּוֹת." },
-      { phase: "prep", type: "normal", text: "הוצא כוס מדידה.", tts: "הוֹצֵא כּוֹס מְדִידָה." },
-      { phase: "prep", type: "normal", text: "הוצא כף עץ.", tts: "הוֹצֵא כַּף עֵץ." },
-      { phase: "prep", type: "normal", text: "הוצא מלקחיים.", tts: "הוֹצֵא מַלְקֳחַיִם." },
-      { phase: "prep", type: "normal", text: "הוצא מהמקרר 2 לימונים גדולים.", tts: "הוֹצֵא מֵהַמְּקָרֵר שְׁנֵי לִימוֹנִים גְּדוֹלִים." },
-      { phase: "prep", type: "normal", text: "הוצא מהמקרר חמאה.", tts: "הוֹצֵא מֵהַמְּקָרֵר חֶמְאָה." },
-      { phase: "prep", type: "normal", text: "הוצא מהמקרר גבינת פרמזן.", tts: "הוֹצֵא מֵהַמְּקָרֵר גְּבִינַת פַּרְמֶזָן." },
-      { phase: "prep", type: "normal", text: "הוצא צנצנת צלפים.", tts: "הוֹצֵא צִנְצֶנֶת צְלָפִים." },
-      { phase: "prep", type: "normal", text: "הוצא שום.", tts: "הוֹצֵא שׁוּם." },
-      { phase: "prep", type: "normal", text: "הוצא שמן זית.", tts: "הוֹצֵא שֶׁמֶן זַיִת." },
-      { phase: "prep", type: "normal", text: "הוצא מלח.", tts: "הוֹצֵא מֶלַח." },
-      { phase: "prep", type: "normal", text: "הוצא מטחנת פלפל שחור.", tts: "הוֹצֵא מַטְחֵנַת פִּלְפֵּל שָׁחוֹר." },
-      { phase: "prep", type: "normal", text: "הפרד 4 שיני שום.", tts: "הַפְרֵד אַרְבַּע שִׁינֵי שׁוּם." },
-      { phase: "prep", type: "normal", text: "קלף את 4 שיני השום.", tts: "קַלֵּף אֶת אַרְבַּע שִׁינֵי הַשּׁוּם." },
-      { phase: "prep", type: "wash", text: "שטוף ידיים עם סבון.", tts: "שְׁטוֹף יָדַיִם עִם סַבּוֹן." },
-      { phase: "prep", type: "wash", text: "נגב את הידיים במגבת נקייה.", tts: "נַגֵּב אֶת הַיָּדַיִם בְּמַגֶּבֶת נְקִיָּה." },
-      { phase: "prep", type: "normal", text: "שטוף את 2 הלימונים במים.", tts: "שְׁטוֹף אֶת שְׁנֵי הַלִּימוֹנִים בְּמַיִם." },
-      { phase: "prep", type: "normal", text: "גרד את קליפת 2 הלימונים לקערית ראשונה.", tts: "גָּרֵד אֶת קְלִפַּת שְׁנֵי הַלִּימוֹנִים לִקְעָרִית רִאשׁוֹנָה." },
-      { phase: "prep", type: "normal", text: "חצה לימון אחד.", tts: "חֲצֵה לִימוֹן אֶחָד." },
-      { phase: "prep", type: "normal", text: "סחט את המיץ לקערית שנייה.", tts: "סְחוֹט אֶת הַמִּיץ לִקְעָרִית שְׁנִיָּה." },
-      { phase: "prep", type: "normal", text: "הוצא גלעינים מהמיץ.", tts: "הוֹצֵא גַּלְעִינִים מֵהַמִּיץ." },
-      { phase: "prep", type: "normal", text: "מדוד 4 כפות צלפים.", tts: "מְדוֹד אַרְבַּע כַּפּוֹת צְלָפִים." },
-      { phase: "prep", type: "normal", text: "שטוף את הצלפים במים קרים.", tts: "שְׁטוֹף אֶת הַצְּלָפִים בְּמַיִם קָרִים." },
-      { phase: "prep", type: "normal", text: "סנן את הצלפים.", tts: "סַנֵּן אֶת הַצְּלָפִים." },
-      { phase: "prep", type: "normal", text: "הנח את הצלפים בקערית שלישית.", tts: "הַנַּח אֶת הַצְּלָפִים בִּקְעָרִית שְׁלִישִׁית." },
-      { phase: "prep", type: "normal", text: "פרוס דק את 4 שיני השום.", tts: "פְּרוֹס דַּק אֶת אַרְבַּע שִׁינֵי הַשּׁוּם." },
-      { phase: "prep", type: "normal", text: "הנח את השום בקערית רביעית.", tts: "הַנַּח אֶת הַשּׁוּם בִּקְעָרִית רְבִיעִית." },
-      { phase: "prep", type: "normal", text: "שקול 120 גרם פרמזן.", tts: "שְׁקוֹל מֵאָה וְעֶשְׂרִים גְּרָם פַּרְמֶזָן." },
-      { phase: "prep", type: "normal", text: "גרד את הפרמזן דק מאוד.", tts: "גָּרֵד אֶת הַפַּרְמֶזָן דַּק מְאוֹד." },
-      { phase: "prep", type: "normal", text: "שקול 50 גרם חמאה.", tts: "שְׁקוֹל חֲמִשִּׁים גְּרָם חֶמְאָה." },
-      { phase: "prep", type: "normal", text: "חתוך את החמאה לקוביות.", tts: "חֲתוֹךְ אֶת הַחֶמְאָה לְקֻבִּיּוֹת." },
-      { phase: "prep", type: "normal", text: "הנח את הקוביות בצד.", tts: "הַנַּח אֶת הַקֻּבִּיּוֹת בַּצַּד." },
-      { phase: "prep", type: "normal", text: "שקול עוד 50 גרם חמאה.", tts: "שְׁקוֹל עוֹד חֲמִשִּׁים גְּרָם חֶמְאָה." },
-      { phase: "prep", type: "normal", text: "חתוך גם אותה לקוביות.", tts: "חֲתוֹךְ גַּם אוֹתָהּ לְקֻבִּיּוֹת." },
-      { phase: "prep", type: "normal", text: "החזר את הקערית השנייה למקרר.", tts: "הַחְזֵר אֶת הַקְּעָרִית הַשְּׁנִיָּה לַמְּקָרֵר." },
-      { phase: "prep", type: "normal", text: "מלא את הסיר הגדול במים.", tts: "מַלֵּא אֶת הַסִּיר הַגָּדוֹל בְּמַיִם." },
-      { phase: "prep", type: "normal", text: "הנח את הסיר על הכיריים.", tts: "הַנַּח אֶת הַסִּיר עַל הַכִּירַיִם." },
-      { phase: "prep", type: "transition", text: "כל ההכנות הושלמו!", tts: "כָּל הַהֲכָנוֹת הֻשְׁלְמוּ! כָּעֵת עוֹבְרִים לִשְׁלַב הַבִּשּׁוּל." },
+      // --- שלב ההכנות (ללא אש) ---
+      { phase: 'prep', type: 'wash', text: 'שטוף ידיים עם סבון.', tts: 'שְׁטוֹף יָדַיִם עִם סַבּוֹן.' },
+      { phase: 'prep', type: 'wash', text: 'נגב את הידיים במגבת נקייה.', tts: 'נַגֵּב אֶת הַיָּדַיִם בְּמַגֶּבֶת נְקִיָּה.' },
+      { phase: 'prep', text: 'הוצא סיר גדול.', tts: 'הוֹצֵא סִיר גָּדוֹל.' },
+      { phase: 'prep', text: 'הוצא מחבת רחבה.', tts: 'הוֹצֵא מַחֲבַת רְחָבָה.' },
+      { phase: 'prep', text: 'הוצא קרש חיתוך.', tts: 'הוֹצֵא קֶרֶשׁ חִתּוּךְ.' },
+      { phase: 'prep', text: 'הוצא סכין שף.', tts: 'הוֹצֵא סַכִּין שֶׁף.' },
+      { phase: 'prep', text: 'הוצא פומפייה דקה.', tts: 'הוֹצֵא פּוּמְפִּיָּה דַּקָּה.' },
+      { phase: 'prep', text: 'הוצא מסננת לפסטה.', tts: 'הוֹצֵא מְסַנֶּנֶת לַפַּסְטָה.' },
+      { phase: 'prep', text: 'הוצא מלקחיים או כף ערבוב.', tts: 'הוֹצֵא מֶלְקָחַיִם אוֹ כַּף עִרְבּוּב.' },
+      { phase: 'prep', text: 'הוצא 3 קערות קטנות.', tts: 'הוֹצֵא שָׁלוֹשׁ קְעָרוֹת קְטַנּוֹת.' },
+      { phase: 'prep', text: 'הוצא כף מדידה.', tts: 'הוֹצֵא כַּף מְדִידָה.' },
+      { phase: 'prep', text: 'הוצא חבילת ספגטי או לינגוויני.', tts: 'הוֹצֵא חֲבִילַת סְפָּגֶטִי אוֹ לִינְגְּוִוינִי.' },
+      { phase: 'prep', text: 'הוצא בקבוק שמן זית.', tts: 'הוֹצֵא בַּקְבּוּק שֶׁמֶן זַיִת.' },
+      { phase: 'prep', text: 'הוצא מלח.', tts: 'הוֹצֵא מֶלַח.' },
+      { phase: 'prep', text: 'הוצא פלפל שחור.', tts: 'הוֹצֵא פִּלְפֵּל שָׁחוֹר.' },
+      { phase: 'prep', text: 'הוצא 2 לימונים טריים.', tts: 'הוֹצֵא שְׁנֵי לִימוֹנִים טְרִיִּים.' },
+      { phase: 'prep', text: 'הוצא 3 שיני שום.', tts: 'הוֹצֵא שָׁלוֹשׁ שִׁנֵּי שׁוּם.' },
+      { phase: 'prep', text: 'הוצא חמאה מהמקרר.', tts: 'הוֹצֵא חֶמְאָה מֵהַמְּקָרֵר.' },
+      { phase: 'prep', text: 'הוצא גבינת פרמזן מהמקרר.', tts: 'הוֹצֵא גְּבִינַת פַּרְמֶזָן מֵהַמְּקָרֵר.' },
+      { phase: 'prep', text: 'הוצא כוס מים קרים.', tts: 'הוֹצֵא כּוֹס מַיִם קָרִים.' },
+      { phase: 'prep', text: 'שפוך 3 כפות שמן זית לקערה הראשונה.', tts: 'שְׁפוֹךְ שָׁלוֹשׁ כַּפּוֹת שֶׁמֶן זַיִת לַקְּעָרָה הָרִאשׁוֹנָה.' },
+      { phase: 'prep', text: 'חתוך 50 גרם חמאה.', tts: 'חֲתוֹךְ חֲמִשִּׁים גְּרָם חֶמְאָה.' },
+      { phase: 'prep', text: 'שים את החמאה בקערה השנייה.', tts: 'שִׂים אֶת הַחֶמְאָה בַּקְּעָרָה הַשְּׁנִיָּה.' },
+      { phase: 'prep', text: 'קלף את 3 שיני השום.', tts: 'קַלֵּף אֶת שָׁלוֹשׁ שִׁנֵּי הַשּׁוּם.' },
+      { phase: 'prep', type: 'wash', text: 'שטוף ידיים עם סבון.', tts: 'שְׁטוֹף יָדַיִם עִם סַבּוֹן.' },
+      { phase: 'prep', type: 'wash', text: 'נגב את הידיים במגבת נקייה.', tts: 'נַגֵּב אֶת הַיָּדַיִם בְּמַגֶּבֶת נְקִיָּה.' },
+      { phase: 'prep', text: 'שטוף היטב את הלימונים.', tts: 'שְׁטוֹף הֵיטֵב אֶת הַלִּימוֹנִים.' },
+      { phase: 'prep', text: 'גרד את הקליפה הצהובה של לימון אחד.', tts: 'גָּרֵד אֶת הַקְּלִפָּה הַצְּהֻבָּה שֶׁל לִימוֹן אֶחָד.' },
+      { phase: 'prep', text: 'שים את הגרידה בקערה השלישית.', tts: 'שִׂים אֶת הַגְּרִידָה בַּקְּעָרָה הַשְּׁלִישִׁית.' },
+      { phase: 'prep', text: 'חצה את 2 הלימונים לשניים.', tts: 'חֲצֵה אֶת שְׁנֵי הַלִּימוֹנִים לִשְׁנַיִם.' },
+      { phase: 'prep', text: 'סחט את המיץ של הלימונים לקערה השלישית.', tts: 'סְחַט אֶת הַמִּיץ שֶׁל הַלִּימוֹנִים לַקְּעָרָה הַשְּׁלִישִׁית.' },
+      { phase: 'prep', text: 'פרוס את שיני השום לפרוסות דקות.', tts: 'פְּרוֹס אֶת שִׁנֵּי הַשּׁוּם לִפְרוּסוֹת דַּקּוֹת.' },
+      { phase: 'prep', text: 'גרד כוס של גבינת פרמזן.', tts: 'גָּרֵד כּוֹס שֶׁל גְּבִינַת פַּרְמֶזָן.' },
+      { phase: 'prep', text: 'מלא את הסיר הגדול במים.', tts: 'מַלֵּא אֶת הַסִּיר הַגָּדוֹל בְּמַיִם.' },
+      { phase: 'prep', text: 'הנח את הסיר על הכיריים.', tts: 'הַנַּח אֶת הַסִּיר עַל הַכִּירַיִם.' },
+      { phase: 'prep', text: 'הנח את המחבת ליד הסיר.', tts: 'הַנַּח אֶת הַמַּחֲבַת לְיַד הַסִּיר.' },
+      { phase: 'prep', text: 'קרב את כל הקערות ליד הכיריים.', tts: 'קָרֵב אֶת כָּל הַקְּעָרוֹת לְיַד הַכִּירַיִם.' },
+      { phase: 'prep', text: 'סיימת את כל ההכנות.', tts: 'סִיַּמְתָּ אֶת כָּל הַהֲכָנוֹת.' },
 
-      // Phase "cook" ("בישול - עם אש")
-      { phase: "cook", type: "normal", text: "הדלק אש גבוהה מתחת לסיר.", tts: "הַדְלֵק אֵשׁ גְּבוֹהָה מִתַּחַת לַסִּיר." },
-      { phase: "cook", type: "normal", text: "המתן עד שהמים רותחים.", tts: "הַמְתֵּן עַד שֶׁהַמַּיִם רוֹתְחִים." },
-      { phase: "cook", type: "normal", text: "הוסף 2 כפות מלח למים.", tts: "הוֹסֵף שְׁתֵּי כַּפּוֹת מֶלַח לַמַּיִם." },
-      { phase: "cook", type: "normal", text: "קח חבילת ספגטי או לינגוויני.", tts: "קַח חֲבִילַת סְפָּגֶטִי אוֹ לִינְגְוִינִי." },
-      { phase: "cook", type: "normal", text: "בדוק מה זמן הבישול שעל האריזה.", tts: "בְּדוֹק מָה זְמַן הַבִּשּׁוּל שֶׁעַל הָאֲרִיזָה." },
-      { phase: "cook", type: "normal", text: "הפחת דקה אחת מהזמן הזה.", tts: "הַפְחֵת דַּקָּה אַחַת מֵהַזְּמַן הַזֶּה." },
-      { phase: "cook", type: "normal", text: "הכנס את הפסטה לסיר.", tts: "הַכְנֵס אֶת הַפָּסְטָה לַסִּיר." },
-      { phase: "cook", type: "timer", text: "כוון טיימר לזמן שחישבת.", tts: "כַּוֵּן טַיְימֶר לַזְּמַן שֶׁחִשַּׁבְתָּ.", customTimer: true, defaultMinutes: 8 },
-      { phase: "cook", type: "normal", text: "ערבב את הפסטה מדי פעם.", tts: "עַרְבֵּב אֶת הַפָּסְטָה מִדֵּי פַּעַם." },
-      { phase: "cook", type: "normal", text: "שאב כוס וחצי ממי הבישול.", tts: "שְׁאַב כּוֹס וָחֵצִי מִמֵּי הַבִּשּׁוּל." },
-      { phase: "cook", type: "normal", text: "הנח את הכוס בצד.", tts: "הַנַּח אֶת הַכּוֹס בַּצַּד." },
-      { phase: "cook", type: "normal", text: "כבה את האש מתחת לסיר.", tts: "כַּבֵּה אֶת הָאֵשׁ מִתַּחַת לַסִּיר." },
-      { phase: "cook", type: "normal", text: "סנן את הפסטה למסננת.", tts: "סַנֵּן אֶת הַפָּסְטָה לַמְּסַנֶּנֶת." },
-      { phase: "cook", type: "normal", text: "הנח את המחבת הרחבה על הכיריים.", tts: "הַנַּח אֶת הַמַּחֲבַת הָרְחָבָה עַל הַכִּירַיִם." },
-      { phase: "cook", type: "normal", text: "הדלק אש בינונית.", tts: "הַדְלֵק אֵשׁ בֵּינוֹנִית." },
-      { phase: "cook", type: "normal", text: "שים 50 גרם חמאה במחבת.", tts: "שִׂים חֲמִשִּׁים גְּרָם חֶמְאָה בַּמַּחֲבַת." },
-      { phase: "cook", type: "normal", text: "הוסף כף שמן זית.", tts: "הוֹסֵף כַּף שֶׁמֶן זַיִת." },
-      { phase: "cook", type: "normal", text: "המתן עד שהחמאה נמסה.", tts: "הַמְתֵּן עַד שֶׁהַחֶמְאָה נְמֵסָּה." },
-      { phase: "cook", type: "normal", text: "הוסף את הצלפים למחבת.", tts: "הוֹסֵף אֶת הַצְּלָפִים לַמַּחֲבַת." },
-      { phase: "cook", type: "normal", text: "הוסף את השום הפרוס למחבת.", tts: "הוֹסֵף אֶת הַשּׁוּם הַפָּרוּס לַמַּחֲבַת." },
-      { phase: "cook", type: "timer", text: "הפעל טיימר ל-2 דקות.", tts: "הַפְעֵל טַיְימֶר לִשְׁתֵּי דַּקּוֹת.", durationSec: 120 },
-      { phase: "cook", type: "normal", text: "ערבב בעדינות עד הזהבה קלה.", tts: "עַרְבֵּב בַּעֲדִינוּת עַד הַזְהָבָה קַלָּה." },
-      { phase: "cook", type: "normal", text: "הוסף את גרידת הלימון.", tts: "הוֹסֵף אֶת גְּרִידַת הַלִּימוֹן." },
-      { phase: "cook", type: "normal", text: "הוסף כוס אחת ממי הבישול.", tts: "הוֹסֵף כּוֹס אַחַת מִמֵּי הַבִּשּׁוּל." },
-      { phase: "cook", type: "normal", text: "המתן לבעבוע עדין.", tts: "הַמְתֵּן לְבִעְבּוּעַ עָדִין." },
-      { phase: "cook", type: "normal", text: "הנמך את האש.", tts: "הַנְמֵךְ אֶת הָאֵשׁ." },
-      { phase: "cook", type: "normal", text: "העבר את הפסטה המסוננת למחבת.", tts: "הַעֲבֵר אֶת הַפָּסְטָה הַמְּסֻנֶּנֶת לַמַּחֲבַת." },
-      { phase: "cook", type: "normal", text: "הוסף את מיץ הלימון.", tts: "הוֹסֵף אֶת מִיץ הַלִּימוֹן." },
-      { phase: "cook", type: "timer", text: "הפעל טיימר לדקה אחת.", tts: "הַפְעֵל טַיְימֶר לְדַקָּה אַחַת.", durationSec: 60 },
-      { phase: "cook", type: "normal", text: "ערבב את הפסטה במחבת.", tts: "עַרְבֵּב אֶת הַפָּסְטָה בַּמַּחֲבַת." },
-      { phase: "cook", type: "normal", text: "כבה את האש לחלוטין.", tts: "כַּבֵּה אֶת הָאֵשׁ לַחֲלוּטִין." },
-      { phase: "cook", type: "normal", text: "הוצא את קוביות החמאה הקרות מהמקרר.", tts: "הוֹצֵא אֶת קֻבִּיּוֹת הַחֶמְאָה הַקָּרוֹת מֵהַמְּקָרֵר." },
-      { phase: "cook", type: "normal", text: "הוסף שליש מהחמאה הקרה.", tts: "הוֹסֵף שְׁלִישׁ מֵהַחֶמְאָה הַקָּרָה." },
-      { phase: "cook", type: "normal", text: "הוסף שליש מהפרמזן.", tts: "הוֹסֵף שְׁלִישׁ מֵהַפַּרְמֶזָן." },
-      { phase: "cook", type: "normal", text: "ערבב נמרצות.", tts: "עַרְבֵּב נִמְרָצוֹת." },
-      { phase: "cook", type: "normal", text: "הוסף עוד שליש חמאה.", tts: "הוֹסֵף עוֹד שְׁלִישׁ חֶמְאָה." },
-      { phase: "cook", type: "normal", text: "הוסף עוד שליש פרמזן.", tts: "הוֹסֵף עוֹד שְׁלִישׁ פַּרְמֶזָן." },
-      { phase: "cook", type: "normal", text: "ערבב שוב היטב.", tts: "עַרְבֵּב שׁוּב הֵיטֵב." },
-      { phase: "cook", type: "normal", text: "הוסף את שארית החמאה.", tts: "הוֹסֵף אֶת שְׁאֵרִית הַחֶמְאָה." },
-      { phase: "cook", type: "normal", text: "הוסף את שארית הפרמזן.", tts: "הוֹסֵף אֶת שְׁאֵרִית הַפַּרְמֶזָן." },
-      { phase: "cook", type: "normal", text: "ערבב עד קבלת רוטב מבריק.", tts: "עַרְבֵּב עַד קַבָּלַת רֹטֶב מַבְרִיק." },
-      { phase: "cook", type: "normal", text: "אם סמיך מדי, הוסף מעט ממי הבישול.", tts: "אִם סָמִיךְ מִדַּי, הוֹסֵף מְעַט מִמֵּי הַבִּשּׁוּל." },
-      { phase: "cook", type: "normal", text: "טעם בזהירות.", tts: "טְעַם בִּזְהִירוּת." },
-      { phase: "cook", type: "normal", text: "הוסף פלפל שחור גרוס לפי הטעם.", tts: "הוֹסֵף פִּלְפֵּל שָׁחוֹר גָּרוּס לְפִי הַטַּעַם." },
-      { phase: "cook", type: "normal", text: "הגש בצלחות.", tts: "הַגֵּשׁ בְּצַלָּחוֹת." },
-      { phase: "cook", type: "done", text: "בתיאבון!", tts: "בְּתֵאָבוֹן!" },
+      // --- שלב הבישול (עם אש) ---
+      { phase: 'cook', text: 'עכשיו עוברים לשלב הבישול.', tts: 'עַכְשָׁו עוֹבְרִים לִשְׁלַב הַבִּשּׁוּל.' },
+      { phase: 'cook', text: 'הדלק אש גבוהה מתחת לסיר המים.', tts: 'הַדְלֵק אֵשׁ גְּבוֹהָה מִתַּחַת לְסִיר הַמַּיִם.' },
+      { phase: 'cook', text: 'חכה עד שהמים מבעבעים חזק.', tts: 'חַכֵּה עַד שֶׁהַמַּיִם מְבַעְבְּעִים חָזָק.' },
+      { phase: 'cook', text: 'הוסף כף גדושה של מלח למים.', tts: 'הוֹסֵף כַּף גְּדוּשָׁה שֶׁל מֶלַח לַמַּיִם.' },
+      { phase: 'cook', text: 'קח את אריזת הפסטה.', tts: 'קַח אֶת אֲרִיזַת הַפַּסְטָה.' },
+      { phase: 'cook', text: 'בדוק מה זמן הבישול שכתוב עליה.', tts: 'בְּדוֹק מָה זְמַן הַבִּשּׁוּל שֶׁכָּתוּב עָלֶיהָ.' },
+      { phase: 'cook', text: 'הפחת דקה אחת מהזמן הזה.', tts: 'הַפְחֵת דַּקָּה אַחַת מֵהַזְּמַן הַזֶּה.' },
+      { phase: 'cook', text: 'הכנס את הפסטה למים הרותחים.', tts: 'הַכְנֵס אֶת הַפַּסְטָה לַמַּיִם הָרוֹתְחִים.' },
+      { phase: 'cook', type: 'timer', timerSeconds: 480, customTimer: true, text: 'כוון טיימר לפי הזמן שחישבת.', tts: 'כַּוֵּן טַיְמֶר לְפִי הַזְּמַן שֶׁחִשַּׁבְתָּ.' },
+      { phase: 'cook', text: 'ערבב את הפסטה פעם אחת.', tts: 'עַרְבֵּב אֶת הַפַּסְטָה פַּעַם אַחַת.' },
+      { phase: 'cook', text: 'הדלק אש בינונית מתחת למחבת.', tts: 'הַדְלֵק אֵשׁ בֵּינוֹנִית מִתַּחַת לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'שפוך את שמן הזית למחבת.', tts: 'שְׁפוֹךְ אֶת שֶׁמֶן הַזַּיִת לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'הוסף את החמאה למחבת.', tts: 'הוֹסֵף אֶת הַחֶמְאָה לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'הוסף את פרוסות השום למחבת.', tts: 'הוֹסֵף אֶת פְּרוּסוֹת הַשּׁוּם לַמַּחֲבַת.' },
+      { phase: 'cook', type: 'timer', timerSeconds: 120, text: 'טגן בעדינות למשך 2 דקות.', tts: 'טַגֵּן בַּעֲדִינוּת לְמֶשֶׁךְ שְׁתֵּי דַּקּוֹת.' },
+      { phase: 'cook', text: 'ערבב מדי פעם כדי שהשום לא יישרף.', tts: 'עַרְבֵּב מִדֵּי פַּעַם כְּדֵי שֶׁהַשּׁוּם לֹא יִשָּׂרֵף.' },
+      { phase: 'cook', text: 'שמור כוס אחת ממי הבישול של הפסטה.', tts: 'שְׁמוֹר כּוֹס אַחַת מִמֵּי הַבִּשּׁוּל שֶׁל הַפַּסְטָה.' },
+      { phase: 'cook', text: 'העבר את הפסטה מהסיר למחבת.', tts: 'הַעֲבֵר אֶת הַפַּסְטָה מֵהַסִּיר לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'כבה את האש מתחת לסיר המים.', tts: 'כַּבֵּה אֶת הָאֵשׁ מִתַּחַת לְסִיר הַמַּיִם.' },
+      { phase: 'cook', text: 'שפוך חצי כוס ממי הפסטה למחבת.', tts: 'שְׁפוֹךְ חֲצִי כּוֹס מִמֵּי הַפַּסְטָה לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'הוסף את מיץ הלימון והגרידה למחבת.', tts: 'הוֹסֵף אֶת מִיץ הַלִּימוֹן וְהַגְּרִידָה לַמַּחֲבַת.' },
+      { phase: 'cook', type: 'timer', timerSeconds: 60, text: 'ערבב על אש נמוכה במשך דקה אחת.', tts: 'עַרְבֵּב עַל אֵשׁ נְמוּכָה בְּמֶשֶׁךְ דַּקָּה אַחַת.' },
+      { phase: 'cook', text: 'כבה את האש מתחת למחבת.', tts: 'כַּבֵּה אֶת הָאֵשׁ מִתַּחַת לַמַּחֲבַת.' },
+      { phase: 'cook', text: 'פזר את גבינת הפרמזן מעל הפסטה.', tts: 'פַּזֵּר אֶת גְּבִינַת הַפַּרְמֶזָן מֵעַל הַפַּסְטָה.' },
+      { phase: 'cook', text: 'הוסף מעט פלפל שחור.', tts: 'הוֹסֵף מְעַט פִּלְפֵּל שָׁחוֹר.' },
+      { phase: 'cook', text: 'ערבב הכל יחד עד שהרוטב סמיך.', tts: 'עַרְבֵּב הַכֹּל יַחַד עַד שֶׁהָרוֹטֶב סָמִיךְ.' },
+      { phase: 'cook', text: 'הפסטה מוכנה. בתיאבון!', tts: 'הַפַּסְטָה מוּכָנָה. בְּתֵאָבוֹן!' }
     ];
 
-    // App State
     let currentIndex = 0;
-    let timerInterval = null;
-    let remainingSeconds = 0;
-    let customMinutes = 8;
-    let isTimerRunning = false;
-
-    // Speech & Voice Control State
-    let autoReadEnabled = false;
-    let isSpeechUnlocked = false;
-    let isVoiceEnabled = false;
-    let recognition = null;
-    let selectedHebrewVoice = null;
-    let statusHideTimeout = null;
-
-    // Screen Wake Lock State
+    let isAutoReadEnabled = true;
+    let isVoiceEnabled = true;
+    let isWakeLockEnabled = true;
     let wakeLock = null;
-    let wakeLockEnabled = false;
-    let wakeLockAutoAttempted = false;
+    let recognition = null;
+    let lastVoiceActionTime = 0;
+    let timerInterval = null;
+    let timerRemaining = 0;
+    let customMinutes = 8;
+    let statusTimeout = null;
 
-    // DOM Elements
-    const stepCard = document.getElementById('stepCard');
-    const stepCounter = document.getElementById('stepCounter');
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const startOverlay = document.getElementById('startOverlay');
+    const startBtn = document.getElementById('startBtn');
     const phaseBadge = document.getElementById('phaseBadge');
-    const phaseDot = document.getElementById('phaseDot');
-    const phaseText = document.getElementById('phaseText');
+    const stepCounter = document.getElementById('stepCounter');
     const progressBar = document.getElementById('progressBar');
-    const cardTypeBadge = document.getElementById('cardTypeBadge');
+    const stepCard = document.getElementById('stepCard');
+    const stepIcon = document.getElementById('stepIcon');
     const stepText = document.getElementById('stepText');
-    const swipeHint = document.getElementById('swipeHint');
-    const statusMessage = document.getElementById('statusMessage');
-
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-
-    const readNowBtn = document.getElementById('readNowBtn');
-    const autoReadToggleBtn = document.getElementById('autoReadToggleBtn');
-    const autoReadDot = document.getElementById('autoReadDot');
-    const wakeLockToggleBtn = document.getElementById('wakeLockToggleBtn');
-    const wakeLockDot = document.getElementById('wakeLockDot');
-    const voiceToggleBtn = document.getElementById('voiceToggleBtn');
-    const voiceBtnText = document.getElementById('voiceBtnText');
-
-    const timerContainer = document.getElementById('timerContainer');
+    const speakBtn = document.getElementById('speakBtn');
+    const autoReadToggle = document.getElementById('autoReadToggle');
+    const voiceToggle = document.getElementById('voiceToggle');
+    const voiceDot = document.getElementById('voiceDot');
+    const voiceLabel = document.getElementById('voiceLabel');
+    const wakeLockToggle = document.getElementById('wakeLockToggle');
+    const statusMessage = document.getElementById('statusMessage');
     const timerBox = document.getElementById('timerBox');
     const customTimerPicker = document.getElementById('customTimerPicker');
-    const minusMinBtn = document.getElementById('minusMinBtn');
-    const plusMinBtn = document.getElementById('plusMinBtn');
-    const pickedMinutes = document.getElementById('pickedMinutes');
+    const timerMinusBtn = document.getElementById('timerMinusBtn');
+    const timerPlusBtn = document.getElementById('timerPlusBtn');
+    const timerPickerLabel = document.getElementById('timerPickerLabel');
     const timerDisplay = document.getElementById('timerDisplay');
-    const timerToggleBtn = document.getElementById('timerToggleBtn');
+    const timerStartBtn = document.getElementById('timerStartBtn');
     const timerResetBtn = document.getElementById('timerResetBtn');
-    const timerStatus = document.getElementById('timerStatus');
+    const overviewBtn = document.getElementById('overviewBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+    const overviewList = document.getElementById('overviewList');
+    const swipeArea = document.getElementById('swipeArea');
 
-    const openDrawerBtn = document.getElementById('openDrawerBtn');
-    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const drawerPanel = document.getElementById('drawerPanel');
-    const drawerTitle = document.getElementById('drawerTitle');
-    const drawerList = document.getElementById('drawerList');
-
-    drawerTitle.textContent = `רשימת כל השלבים (${steps.length})`;
-
-    function showStatus(msg, durationMs = 3500) {
+    function showStatus(msg, duration = 3000) {
       statusMessage.textContent = msg;
-      statusMessage.classList.remove('hidden');
-      if (statusHideTimeout) clearTimeout(statusHideTimeout);
-      if (durationMs > 0) {
-        statusHideTimeout = setTimeout(() => {
-          statusMessage.classList.add('hidden');
-        }, durationMs);
+      clearTimeout(statusTimeout);
+      if (duration > 0) {
+        statusTimeout = setTimeout(() => {
+          if (statusMessage.textContent === msg) statusMessage.textContent = '';
+        }, duration);
       }
     }
 
-    function formatTime(secs) {
-      const m = Math.floor(secs / 60);
-      const s = secs % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
     }
 
-    function playGentleChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [523.25, 659.25].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          const start = ctx.currentTime + idx * 0.22;
-          gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(0.08, start + 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.9);
-        });
-      } catch (e) {
-        // Ignore audio errors if blocked
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerStartBtn.textContent = 'הפעל טיימר';
+    }
+
+    function setupTimerForStep(step) {
+      stopTimer();
+      if (step.type !== 'timer') {
+        timerBox.classList.add('hidden');
+        return;
+      }
+      timerBox.classList.remove('hidden');
+      if (step.customTimer) {
+        customTimerPicker.classList.remove('hidden');
+        timerRemaining = customMinutes * 60;
+        timerPickerLabel.textContent = `${customMinutes} דקות`;
+      } else {
+        customTimerPicker.classList.add('hidden');
+        timerRemaining = step.timerSeconds || 60;
+      }
+      timerDisplay.textContent = formatTime(timerRemaining);
+    }
+
+    function updateToggleStyles(btn, active) {
+      if (active) {
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-50 border-emerald-300 text-emerald-800';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-slate-100 border-slate-200 text-slate-500';
       }
     }
 
-    // Select a FEMALE Hebrew (he-IL) voice explicitly
-    function selectFemaleHebrewVoice() {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
-
-      const femaleKeywords = ['carmit', 'liora', 'tamar', 'maya', 'shira', 'noa', 'female', 'woman'];
-      const hebrewVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('he'));
-
-      // 1. Prioritize Hebrew voice matching known female names/keywords
-      const femaleHebrew = hebrewVoices.find((v) => {
-        const lowerName = (v.name || '').toLowerCase();
-        return femaleKeywords.some((kw) => lowerName.includes(kw));
-      });
-      if (femaleHebrew) {
-        selectedHebrewVoice = femaleHebrew;
-        return selectedHebrewVoice;
+    function updateVoiceUI(active) {
+      updateToggleStyles(voiceToggle, active);
+      if (active) {
+        voiceDot.className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-dot';
+        voiceLabel.textContent = 'מאזין...';
+      } else {
+        voiceDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        voiceLabel.textContent = 'שליטה קולית';
       }
-
-      // 2. Fallback to any he-IL voice, then any he* voice
-      const heIL = hebrewVoices.find((v) => v.lang.toLowerCase() === 'he-il');
-      selectedHebrewVoice = heIL || hebrewVoices[0] || null;
-      return selectedHebrewVoice;
     }
 
-    if ('speechSynthesis' in window) {
-      selectFemaleHebrewVoice();
-      window.speechSynthesis.onvoiceschanged = () => {
-        selectFemaleHebrewVoice();
-      };
-    }
-
-    function unlockSpeechForIOS() {
-      if (isSpeechUnlocked || !('speechSynthesis' in window)) return;
-      try {
-        const silent = new SpeechSynthesisUtterance('');
-        silent.volume = 0;
-        window.speechSynthesis.speak(silent);
-        isSpeechUnlocked = true;
-      } catch (e) {
-        // Ignore silently
-      }
+    function getFemaleHebrewVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const heVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('he'));
+      const preferred = heVoices.find((v) =>
+        /carmit|female|woman|כרמית/i.test(v.name)
+      );
+      return preferred || heVoices[0] || null;
     }
 
     function speakCurrentStep() {
-      if (!('speechSynthesis' in window)) {
-        showStatus('הדפדפן אינו תומך בהקראה קולית.');
-        return;
-      }
-      try {
-        window.speechSynthesis.cancel();
-        const step = steps[currentIndex];
-        // Strictly use step.tts (with niqqud) for speech, never shown visually
-        const utter = new SpeechSynthesisUtterance(step.tts || step.text);
-        utter.lang = 'he-IL';
-        utter.rate = 0.92;
-        const voice = selectedHebrewVoice || selectFemaleHebrewVoice();
-        if (voice) utter.voice = voice;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        showStatus('לא ניתן להפעיל הקראה כרגע.');
-      }
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const step = steps[currentIndex];
+      const utter = new SpeechSynthesisUtterance(step.tts || step.text);
+      utter.lang = 'he-IL';
+      utter.rate = 0.92;
+      const voice = getFemaleHebrewVoice();
+      if (voice) utter.voice = voice;
+      window.speechSynthesis.speak(utter);
     }
 
-    readNowBtn.addEventListener('click', () => {
-      unlockSpeechForIOS();
-      speakCurrentStep();
-    });
+    function renderStep(speak = true) {
+      const step = steps[currentIndex];
+      const total = steps.length;
 
-    autoReadToggleBtn.addEventListener('click', () => {
-      unlockSpeechForIOS();
-      autoReadEnabled = !autoReadEnabled;
-      autoReadToggleBtn.setAttribute('aria-pressed', String(autoReadEnabled));
-      if (autoReadEnabled) {
-        autoReadToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-prepSoft text-prep border border-prep/35 active:scale-95 transition cursor-pointer';
-        autoReadDot.className = 'w-2 h-2 rounded-full bg-prep';
+      stepCard.classList.remove('card-enter');
+      void stepCard.offsetWidth;
+      stepCard.classList.add('card-enter');
+
+      stepText.textContent = step.text;
+      stepCounter.textContent = `שלב ${currentIndex + 1} מתוך ${total}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      if (step.phase === 'prep') {
+        phaseBadge.textContent = 'הכנות - ללא אש';
+        phaseBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 shrink-0';
+      } else {
+        phaseBadge.textContent = 'בישול - עם אש';
+        phaseBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800 shrink-0';
+      }
+
+      if (step.type === 'wash') {
+        stepIcon.textContent = '🧼';
+        stepCard.className = 'w-full max-w-xl bg-cyan-50/70 rounded-3xl shadow-md border-2 border-cyan-200 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-5 min-h-[260px] card-enter';
+      } else if (step.type === 'timer') {
+        stepIcon.textContent = '⏱️';
+        stepCard.className = 'w-full max-w-xl bg-amber-50/40 rounded-3xl shadow-md border-2 border-amber-200 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-5 min-h-[260px] card-enter';
+      } else if (step.phase === 'cook') {
+        stepIcon.textContent = '🍳';
+        stepCard.className = 'w-full max-w-xl bg-white rounded-3xl shadow-md border border-orange-200 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-5 min-h-[260px] card-enter';
+      } else {
+        stepIcon.textContent = '🥄';
+        stepCard.className = 'w-full max-w-xl bg-white rounded-3xl shadow-md border border-slate-200/80 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-5 min-h-[260px] card-enter';
+      }
+
+      setupTimerForStep(step);
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === total - 1;
+
+      if (speak && isAutoReadEnabled) {
         speakCurrentStep();
-      } else {
-        autoReadToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer';
-        autoReadDot.className = 'w-2 h-2 rounded-full bg-[#CBD2D9]';
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      }
-    });
-
-    // Screen Wake Lock Logic (keeps screen awake during cooking)
-    function updateWakeLockUI(active) {
-      wakeLockToggleBtn.setAttribute('aria-pressed', String(active));
-      if (active) {
-        wakeLockToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-prepSoft text-prep border border-prep/35 active:scale-95 transition cursor-pointer';
-        wakeLockDot.className = 'w-2 h-2 rounded-full bg-prep';
-      } else {
-        wakeLockToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer';
-        wakeLockDot.className = 'w-2 h-2 rounded-full bg-[#CBD2D9]';
       }
     }
 
-    async function requestWakeLock(silent = false) {
-      if (!('wakeLock' in navigator)) {
-        if (!silent) showStatus('הדפדפן אינו תומך בהשארת המסך ער.', 4000);
-        return false;
+    function nextStep() {
+      if (currentIndex < steps.length - 1) {
+        currentIndex++;
+        renderStep(true);
       }
-      try {
-        if (wakeLock) return true;
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLockEnabled = true;
-        updateWakeLockUI(true);
+    }
 
+    function prevStep() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderStep(true);
+      }
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
         wakeLock.addEventListener('release', () => {
-          wakeLock = null;
-          if (!wakeLockEnabled) {
-            updateWakeLockUI(false);
+          if (isWakeLockEnabled && document.visibilityState === 'visible') {
+            requestWakeLock();
           }
         });
-        return true;
-      } catch (err) {
-        wakeLock = null;
-        if (!silent) {
-          showStatus('לא ניתן להפעיל "מסך ער" (ודא HTTPS ושאין מצב חיסכון בסוללה).', 4500);
-        }
-        return false;
+      } catch (e) {
+        // Wake lock not supported or blocked
       }
     }
 
-    async function releaseWakeLock() {
-      wakeLockEnabled = false;
-      updateWakeLockUI(false);
+    function releaseWakeLock() {
       if (wakeLock) {
-        try {
-          await wakeLock.release();
-        } catch (e) {
-          // Ignore release errors
-        }
+        wakeLock.release().catch(() => {});
         wakeLock = null;
-      }
-    }
-
-    wakeLockToggleBtn.addEventListener('click', async () => {
-      wakeLockAutoAttempted = true;
-      if (wakeLockEnabled || wakeLock) {
-        await releaseWakeLock();
-        showStatus('מצב "מסך ער" כובה.', 2000);
-      } else {
-        const ok = await requestWakeLock(false);
-        if (ok) showStatus('המסך יישאר ער כל עוד הדף פתוח.', 2500);
-      }
-    });
-
-    // Automatically activate Wake Lock on first user interaction
-    function handleFirstInteractionWakeLock() {
-      if (wakeLockAutoAttempted) return;
-      wakeLockAutoAttempted = true;
-      requestWakeLock(true);
-    }
-    document.addEventListener('click', handleFirstInteractionWakeLock, { once: true });
-    document.addEventListener('touchstart', handleFirstInteractionWakeLock, { once: true, passive: true });
-
-    // Re-acquire Wake Lock when returning to the tab/app
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && wakeLockEnabled && !wakeLock) {
-        requestWakeLock(true);
-      }
-    });
-
-    // Voice Control (Web Speech API)
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    function updateVoiceUI(active) {
-      voiceToggleBtn.setAttribute('aria-pressed', String(active));
-      if (active) {
-        voiceToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-prep text-white border border-prep mic-active active:scale-95 transition cursor-pointer';
-        voiceBtnText.textContent = 'מאזין...';
-      } else {
-        voiceToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#52606D] border border-[#D9E2EC] hover:bg-[#F0F4F8] active:scale-95 transition cursor-pointer';
-        voiceBtnText.textContent = 'שליטה קולית';
       }
     }
 
     function initRecognition() {
-      if (!SpeechRecognitionAPI) return null;
+      if (!SpeechRecognitionAPI) {
+        showStatus('הדפדפן לא תומך בשליטה קולית.', 4000);
+        return null;
+      }
       const rec = new SpeechRecognitionAPI();
       rec.lang = 'he-IL';
       rec.continuous = true;
-      rec.interimResults = false;
+      rec.interimResults = true;
 
       rec.onresult = (event) => {
+        if (window.speechSynthesis && window.speechSynthesis.speaking) return;
+
         const result = event.results[event.results.length - 1];
         if (!result || !result[0]) return;
         const transcript = result[0].transcript.trim().toLowerCase();
 
-        if (transcript.includes('next') || transcript.includes('הבא') || transcript.includes('קדימה')) {
+        showStatus(`שמעתי: "${transcript}"`, 2500);
+
+        const now = Date.now();
+        if (now - lastVoiceActionTime < 1200) return;
+
+        const nextWords = ['next', 'done', 'נקסט', 'דאן', 'הבא', 'סיימתי', 'קדימה'];
+        const backWords = ['back', 'בק', 'אחורה', 'הקודם'];
+        const againWords = ['again', 'אגיין', 'שוב'];
+
+        if (nextWords.some((w) => transcript.includes(w))) {
+          lastVoiceActionTime = now;
           showStatus('זוהה: "הבא"');
           nextStep();
-        } else if (transcript.includes('back') || transcript.includes('הקודם') || transcript.includes('אחורה')) {
+        } else if (backWords.some((w) => transcript.includes(w))) {
+          lastVoiceActionTime = now;
           showStatus('זוהה: "אחורה"');
           prevStep();
+        } else if (againWords.some((w) => transcript.includes(w))) {
+          lastVoiceActionTime = now;
+          showStatus('זוהה: "שוב"');
+          speakCurrentStep();
         }
       };
 
@@ -783,362 +518,163 @@
       return rec;
     }
 
-    voiceToggleBtn.addEventListener('click', () => {
-      unlockSpeechForIOS();
-      if (!SpeechRecognitionAPI) {
-        showStatus('הדפדפן לא תומך בשליטה קולית (דורש HTTPS ודפדפן תומך).', 5000);
-        return;
+    function startVoiceControl() {
+      if (!recognition) recognition = initRecognition();
+      if (!recognition) return;
+      isVoiceEnabled = true;
+      updateVoiceUI(true);
+      try {
+        recognition.start();
+      } catch (e) {
+        // Already running
       }
+    }
 
-      isVoiceEnabled = !isVoiceEnabled;
-      updateVoiceUI(isVoiceEnabled);
-
-      if (isVoiceEnabled) {
-        try {
-          if (!recognition) recognition = initRecognition();
-          recognition.start();
-          showStatus('אמור: "הבא" / "קדימה" / "next" או "אחורה" / "back"', 4500);
-        } catch (e) {
-          showStatus('שליטה קולית כבר פעילה או לא זמינה כרגע.');
-        }
-      } else if (recognition) {
+    function stopVoiceControl() {
+      isVoiceEnabled = false;
+      updateVoiceUI(false);
+      if (recognition) {
         try {
           recognition.stop();
-        } catch (e) {
-          // Ignore
-        }
-        showStatus('השליטה הקולית כובתה.', 2000);
+        } catch (e) {}
       }
+    }
+
+    // Start Button (unlocks iOS audio, wake lock & mic in one gesture)
+    startBtn.addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      if (isWakeLockEnabled) requestWakeLock();
+      if (isVoiceEnabled) startVoiceControl();
+      renderStep(true);
     });
 
-    // Timer Logic
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      isTimerRunning = false;
-      timerBox.classList.remove('timer-done');
-    }
+    // Buttons
+    prevBtn.addEventListener('click', prevStep);
+    nextBtn.addEventListener('click', nextStep);
+    speakBtn.addEventListener('click', speakCurrentStep);
 
-    function resetTimer() {
-      stopTimer();
-      const step = steps[currentIndex];
-      if (step.customTimer) {
-        remainingSeconds = customMinutes * 60;
-      } else if (step.durationSec) {
-        remainingSeconds = step.durationSec;
-      } else {
-        remainingSeconds = 0;
-      }
-      timerDisplay.textContent = formatTime(remainingSeconds);
-      timerToggleBtn.textContent = `הפעל טיימר (${formatTime(remainingSeconds)})`;
-      timerStatus.classList.add('hidden');
-    }
+    autoReadToggle.addEventListener('click', () => {
+      isAutoReadEnabled = !isAutoReadEnabled;
+      updateToggleStyles(autoReadToggle, isAutoReadEnabled);
+      if (!isAutoReadEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    });
 
-    function toggleTimer() {
-      if (isTimerRunning) {
-        stopTimer();
-        timerToggleBtn.textContent = 'המשך טיימר';
-        return;
-      }
-      if (remainingSeconds <= 0) {
-        resetTimer();
-      }
-      isTimerRunning = true;
-      timerStatus.classList.add('hidden');
-      timerToggleBtn.textContent = 'השהה';
+    voiceToggle.addEventListener('click', () => {
+      if (isVoiceEnabled) stopVoiceControl();
+      else startVoiceControl();
+    });
 
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
-        if (remainingSeconds <= 0) {
-          remainingSeconds = 0;
-          timerDisplay.textContent = '00:00';
-          stopTimer();
-          timerToggleBtn.textContent = 'הפעל שוב';
-          timerStatus.classList.remove('hidden');
-          timerBox.classList.add('timer-done');
-          playGentleChime();
-        } else {
-          timerDisplay.textContent = formatTime(remainingSeconds);
-        }
-      }, 1000);
-    }
+    wakeLockToggle.addEventListener('click', () => {
+      isWakeLockEnabled = !isWakeLockEnabled;
+      updateToggleStyles(wakeLockToggle, isWakeLockEnabled);
+      if (isWakeLockEnabled) requestWakeLock();
+      else releaseWakeLock();
+    });
 
-    minusMinBtn.addEventListener('click', () => {
+    // Timer Controls
+    timerMinusBtn.addEventListener('click', () => {
       if (customMinutes > 1) {
         customMinutes--;
-        pickedMinutes.textContent = customMinutes;
-        resetTimer();
+        timerPickerLabel.textContent = `${customMinutes} דקות`;
+        stopTimer();
+        timerRemaining = customMinutes * 60;
+        timerDisplay.textContent = formatTime(timerRemaining);
       }
     });
 
-    plusMinBtn.addEventListener('click', () => {
+    timerPlusBtn.addEventListener('click', () => {
       if (customMinutes < 30) {
         customMinutes++;
-        pickedMinutes.textContent = customMinutes;
-        resetTimer();
+        timerPickerLabel.textContent = `${customMinutes} דקות`;
+        stopTimer();
+        timerRemaining = customMinutes * 60;
+        timerDisplay.textContent = formatTime(timerRemaining);
       }
     });
 
-    timerToggleBtn.addEventListener('click', toggleTimer);
-    timerResetBtn.addEventListener('click', resetTimer);
-
-    // Render current step
-    function renderStep(index) {
-      stopTimer();
-      const step = steps[index];
-      const total = steps.length;
-
-      stepCounter.textContent = `שלב ${index + 1} מתוך ${total}`;
-      progressBar.style.width = `${((index + 1) / total) * 100}%`;
-
-      const isPrep = step.phase === 'prep';
-      if (isPrep) {
-        phaseText.textContent = 'הכנות - ללא אש';
-        phaseBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-300 bg-prepSoft text-prep border border-prep/25';
-        phaseDot.className = 'w-2 h-2 rounded-full bg-prep';
-        progressBar.className = 'h-full rounded-full transition-all duration-300 ease-out bg-prep';
-        nextBtn.className = 'flex-[1.35] py-4 px-5 rounded-2xl bg-prep text-white font-bold text-lg flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition shadow-sm cursor-pointer';
-      } else {
-        phaseText.textContent = 'בישול - עם אש';
-        phaseBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-300 bg-cookSoft text-cook border border-cook/25';
-        phaseDot.className = 'w-2 h-2 rounded-full bg-cook';
-        progressBar.className = 'h-full rounded-full transition-all duration-300 ease-out bg-cook';
-        nextBtn.className = 'flex-[1.35] py-4 px-5 rounded-2xl bg-cook text-white font-bold text-lg flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition shadow-sm cursor-pointer';
-      }
-
-      stepCard.className = 'step-card w-full min-h-[290px] sm:min-h-[350px] rounded-3xl border-2 shadow-[0_8px_28px_rgba(31,41,51,0.06)] p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-grab';
-
-      if (step.type === 'wash') {
-        stepCard.classList.add('bg-washSoft', 'border-wash/35');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-white text-wash border border-wash/30';
-        cardTypeBadge.innerHTML = `<span aria-hidden="true">🧼</span><span>שטיפת ידיים</span>`;
-      } else if (step.type === 'timer' || step.customTimer || step.durationSec) {
-        stepCard.classList.add('bg-white', 'border-timer/40');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-timerSoft text-timer border border-timer/30';
-        cardTypeBadge.innerHTML = `<span aria-hidden="true">⏱️</span><span>טיימר</span>`;
-      } else if (step.type === 'transition') {
-        stepCard.classList.add('bg-cookSoft', 'border-cook/40');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-white text-cook border border-cook/30';
-        cardTypeBadge.innerHTML = `<span aria-hidden="true">🔥</span><span>עוברים לבישול</span>`;
-      } else if (step.type === 'done') {
-        stepCard.classList.add('bg-prepSoft', 'border-prep/40');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-white text-prep border border-prep/30';
-        cardTypeBadge.innerHTML = `<span aria-hidden="true">✅</span><span>סיום</span>`;
-      } else if (isPrep) {
-        stepCard.classList.add('bg-white', 'border-[#E4E7EB]');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-prepSoft text-prep';
-        cardTypeBadge.textContent = 'הכנה';
-      } else {
-        stepCard.classList.add('bg-white', 'border-[#E4E7EB]');
-        cardTypeBadge.className = 'mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold bg-cookSoft text-cook';
-        cardTypeBadge.textContent = 'בישול';
-      }
-
-      // Strictly display CLEAN text without niqqud
-      stepText.textContent = step.text;
-
-      // Timer container
-      if (step.customTimer || step.durationSec) {
-        timerContainer.classList.remove('hidden');
-        if (step.customTimer) {
-          customTimerPicker.classList.remove('hidden');
-          customMinutes = customMinutes || step.defaultMinutes || 8;
-          pickedMinutes.textContent = customMinutes;
-          remainingSeconds = customMinutes * 60;
-        } else {
-          customTimerPicker.classList.add('hidden');
-          remainingSeconds = step.durationSec;
-        }
-        timerDisplay.textContent = formatTime(remainingSeconds);
-        timerToggleBtn.textContent = `הפעל טיימר (${formatTime(remainingSeconds)})`;
-        timerStatus.classList.add('hidden');
-      } else {
-        timerContainer.classList.add('hidden');
-      }
-
-      swipeHint.style.display = index === 0 ? 'flex' : 'none';
-      prevBtn.disabled = index === 0;
-      nextBtn.disabled = index === total - 1;
-
-      renderDrawerList();
-
-      if (autoReadEnabled) {
-        speakCurrentStep();
-      }
-    }
-
-    function goToStep(newIndex, animateDir = 0) {
-      if (newIndex < 0 || newIndex >= steps.length) return;
-      if (newIndex === currentIndex && animateDir === 0) return;
-
-      currentIndex = newIndex;
-
-      if (animateDir !== 0) {
-        stepCard.style.opacity = '0';
-        stepCard.style.transform = `translateX(${animateDir > 0 ? 28 : -28}px)`;
-        setTimeout(() => {
-          renderStep(currentIndex);
-          stepCard.style.transition = 'none';
-          stepCard.style.transform = `translateX(${animateDir > 0 ? -24 : 24}px)`;
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              stepCard.style.transition = '';
-              stepCard.style.opacity = '1';
-              stepCard.style.transform = 'translateX(0)';
-            });
-          });
-        }, 120);
-      } else {
-        renderStep(currentIndex);
-      }
-    }
-
-    function nextStep() {
-      if (currentIndex < steps.length - 1) goToStep(currentIndex + 1, 1);
-    }
-
-    function prevStep() {
-      if (currentIndex > 0) goToStep(currentIndex - 1, -1);
-    }
-
-    nextBtn.addEventListener('click', () => {
-      unlockSpeechForIOS();
-      nextStep();
-    });
-
-    prevBtn.addEventListener('click', () => {
-      unlockSpeechForIOS();
-      prevStep();
-    });
-
-    // Arrow key navigation
-    document.addEventListener('keydown', (e) => {
-      if (!drawerPanel.classList.contains('translate-x-full')) {
-        if (e.key === 'Escape') closeDrawer();
+    timerStartBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        stopTimer();
         return;
       }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        nextStep();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevStep();
-      }
+      timerStartBtn.textContent = 'עצור';
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          timerDisplay.textContent = formatTime(timerRemaining);
+        } else {
+          stopTimer();
+          showStatus('הטיימר הסתיים!', 5000);
+          if ('speechSynthesis' in window) {
+            const doneUtter = new SpeechSynthesisUtterance('הַטַּיְמֶר הִסְתַּיֵּם');
+            doneUtter.lang = 'he-IL';
+            window.speechSynthesis.speak(doneUtter);
+          }
+        }
+      }, 1000);
     });
 
-    // Swipe navigation: RIGHT (deltaX > 50) -> NEXT, LEFT (deltaX < -50) -> PREVIOUS
-    let startX = 0;
-    let currentDeltaX = 0;
-    let isDragging = false;
+    timerResetBtn.addEventListener('click', () => {
+      setupTimerForStep(steps[currentIndex]);
+    });
 
-    function handleStart(clientX) {
-      startX = clientX;
-      currentDeltaX = 0;
-      isDragging = true;
-      stepCard.classList.add('dragging');
-    }
-
-    function handleMove(clientX) {
-      if (!isDragging) return;
-      currentDeltaX = clientX - startX;
-      const dampened = Math.max(-90, Math.min(90, currentDeltaX * 0.45));
-      stepCard.style.transform = `translateX(${dampened}px)`;
-    }
-
-    function handleEnd() {
-      if (!isDragging) return;
-      isDragging = false;
-      stepCard.classList.remove('dragging');
-
-      if (currentDeltaX > 50 && currentIndex < steps.length - 1) {
-        nextStep();
-      } else if (currentDeltaX < -50 && currentIndex > 0) {
-        prevStep();
-      } else {
-        stepCard.style.transform = 'translateX(0)';
-      }
-      currentDeltaX = 0;
-    }
-
-    stepCard.addEventListener('touchstart', (e) => {
-      if (e.target.closest('button')) return;
-      handleStart(e.touches[0].clientX);
+    // Swipe Navigation
+    let touchStartX = 0;
+    let touchEndX = 0;
+    swipeArea.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    swipeArea.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const deltaX = touchEndX - touchStartX;
+      if (deltaX > 50) nextStep();
+      else if (deltaX < -50) prevStep();
     }, { passive: true });
 
-    stepCard.addEventListener('touchmove', (e) => {
-      if (!isDragging) return;
-      handleMove(e.touches[0].clientX);
-    }, { passive: true });
-
-    stepCard.addEventListener('touchend', handleEnd);
-    stepCard.addEventListener('touchcancel', handleEnd);
-
-    stepCard.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button')) return;
-      handleStart(e.clientX);
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') nextStep();
+      else if (e.key === 'ArrowRight') prevStep();
     });
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      handleMove(e.clientX);
+
+    // Visibility re-acquire Wake Lock
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isWakeLockEnabled) {
+        requestWakeLock();
+      }
     });
-    window.addEventListener('mouseup', handleEnd);
 
     // Overview Drawer
-    function openDrawer() {
-      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
-      drawerPanel.classList.remove('translate-x-full');
-      const activeItem = drawerList.querySelector('[data-active="true"]');
-      if (activeItem) activeItem.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }
-
-    function closeDrawer() {
-      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
-      drawerPanel.classList.add('translate-x-full');
-    }
-
-    function renderDrawerList() {
-      drawerList.innerHTML = '';
-      steps.forEach((step, idx) => {
-        const isCurrent = idx === currentIndex;
+    function buildOverview() {
+      overviewList.innerHTML = '';
+      steps.forEach((s, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.dataset.active = isCurrent ? 'true' : 'false';
-
-        let dotColor = step.phase === 'prep' ? 'bg-prep' : 'bg-cook';
-        if (step.type === 'wash') dotColor = 'bg-wash';
-        if (step.type === 'timer' || step.customTimer || step.durationSec) dotColor = 'bg-timer';
-
-        btn.className = `w-full text-right p-3 rounded-2xl border flex items-start gap-3 transition cursor-pointer ${
-          isCurrent
-            ? 'bg-white border-[#9AA5B1] shadow-sm'
-            : 'bg-transparent border-transparent hover:bg-white/70'
+        btn.className = `w-full text-right px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm transition ${
+          idx === currentIndex ? 'bg-emerald-50 border border-emerald-200 font-bold' : 'hover:bg-slate-50'
         }`;
-
-        btn.innerHTML = `
-          <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}"></span>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-semibold text-[#616E7C] mb-0.5">שלב ${idx + 1}</div>
-            <div class="text-sm leading-snug text-textMain ${isCurrent ? 'font-bold' : 'font-normal'}">${step.text}</div>
-          </div>
-        `;
-
+        const dotColor = s.type === 'wash' ? 'bg-cyan-500' : s.type === 'timer' ? 'bg-amber-500' : s.phase === 'cook' ? 'bg-orange-500' : 'bg-sky-500';
+        btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}"></span><span class="text-slate-400 text-xs shrink-0">${idx + 1}.</span><span class="text-slate-800">${s.text}</span>`;
         btn.addEventListener('click', () => {
-          goToStep(idx, 0);
-          closeDrawer();
+          currentIndex = idx;
+          overviewModal.classList.add('hidden');
+          renderStep(true);
         });
-
-        drawerList.appendChild(btn);
+        overviewList.appendChild(btn);
       });
     }
 
-    openDrawerBtn.addEventListener('click', openDrawer);
-    closeDrawerBtn.addEventListener('click', closeDrawer);
-    drawerBackdrop.addEventListener('click', closeDrawer);
+    overviewBtn.addEventListener('click', () => {
+      buildOverview();
+      overviewModal.classList.remove('hidden');
+    });
+    closeOverviewBtn.addEventListener('click', () => overviewModal.classList.add('hidden'));
+    overviewModal.addEventListener('click', (e) => {
+      if (e.target === overviewModal) overviewModal.classList.add('hidden');
+    });
 
-    // Initialize
-    renderStep(currentIndex);
+    // Initial passive render behind overlay
+    renderStep(false);
   </script>
 </body>
 </html>
